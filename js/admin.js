@@ -1,6 +1,8 @@
 // js/admin.js : espace administrateur
 const $ = (id) => document.getElementById(id);
 const MAX_PHOTOS = 10;
+const TEXTE_LABEL_PUBLIER = $("label-photo").textContent;
+const MSG_REGLE_BASE = "Opération refusée par la base de données : ajoute les règles (policies) sur la table realisation_images.";
 
 // ---------- État connecté / non connecté ----------
 async function afficherEtat() {
@@ -85,15 +87,267 @@ function cheminStockage(url) {
   return (url || "").split("/photos/")[1] || null;
 }
 
-// ---------- Publier une réalisation (B3 : plusieurs photos) ----------
+// Envoie une photo réduite dans le bucket et renvoie { chemin, url }
+async function envoyerPhoto(fichier, indice) {
+  const blob = await reduireImage(fichier);
+  const chemin = Date.now() + "-" + indice + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+  const envoi = await db.storage.from("photos").upload(chemin, blob, { contentType: "image/jpeg" });
+  if (envoi.error) throw envoi.error;
+  return { chemin, url: db.storage.from("photos").getPublicUrl(chemin).data.publicUrl };
+}
+
+// ---------- Mode modification : état ----------
+let idEdition = null;      // id de la réalisation modifiée (null = nouvelle publication)
+let photosEdition = [];    // [{ url, apercu, fichier, enBase, ordreInitial }]
+let photosRetirees = [];   // photos existantes à supprimer à l'enregistrement
+
+function dessinerGalerie() {
+  const zone = $("galerie-edition");
+  zone.innerHTML = "";
+
+  const info = document.createElement("p");
+  info.className = "galerie-info";
+  info.textContent = photosEdition.length + " / " + MAX_PHOTOS + " photos. La première est la couverture.";
+  zone.appendChild(info);
+
+  photosEdition.forEach((p, i) => {
+    const carte = document.createElement("div");
+    carte.className = "photo-edit" + (i === 0 ? " couverture" : "");
+
+    const img = document.createElement("img");
+    img.src = p.apercu;
+    img.alt = "Photo " + (i + 1);
+
+    const actions = document.createElement("div");
+    actions.className = "photo-actions";
+
+    if (i === 0) {
+      const badge = document.createElement("span");
+      badge.className = "photo-badge";
+      badge.textContent = "Couverture";
+      actions.appendChild(badge);
+    } else {
+      const bCouv = document.createElement("button");
+      bCouv.type = "button";
+      bCouv.className = "photo-btn";
+      bCouv.textContent = "Mettre en couverture";
+      bCouv.addEventListener("click", () => {
+        const [photo] = photosEdition.splice(i, 1);
+        photosEdition.unshift(photo);
+        dessinerGalerie();
+      });
+      actions.appendChild(bCouv);
+    }
+
+    const bRetirer = document.createElement("button");
+    bRetirer.type = "button";
+    bRetirer.className = "photo-btn danger";
+    bRetirer.textContent = "Retirer";
+    bRetirer.addEventListener("click", () => {
+      if (photosEdition.length <= 1) {
+        alert("Il faut garder au moins une photo. Ajoute-en une autre avant de retirer celle-ci.");
+        return;
+      }
+      const [photo] = photosEdition.splice(i, 1);
+      if (photo.fichier) URL.revokeObjectURL(photo.apercu);   // nouvelle photo : rien à supprimer côté serveur
+      else photosRetirees.push(photo);                         // photo existante : supprimée à l'enregistrement
+      dessinerGalerie();
+    });
+    actions.appendChild(bRetirer);
+
+    carte.append(img, actions);
+    zone.appendChild(carte);
+  });
+}
+
+// En mode modification, choisir des fichiers les ajoute à la galerie
+$("photo").addEventListener("change", (e) => {
+  if (idEdition === null) return;
+  const fichiers = Array.from(e.target.files);
+  e.target.value = "";
+  for (const f of fichiers) {
+    if (!f.type.startsWith("image/")) { alert("« " + f.name + " » n'est pas une image."); continue; }
+    if (photosEdition.length >= MAX_PHOTOS) { alert("Maximum " + MAX_PHOTOS + " photos."); break; }
+    photosEdition.push({ url: null, apercu: URL.createObjectURL(f), fichier: f, enBase: false, ordreInitial: null });
+  }
+  dessinerGalerie();
+});
+
+async function commencerEdition(r) {
+  const res = await db
+    .from("realisation_images")
+    .select("image_url, ordre")
+    .eq("realisation_id", r.id)
+    .order("ordre", { ascending: true });
+  if (res.error) { alert("Erreur : " + res.error.message); return; }
+
+  // Si une édition était déjà en cours, on la ferme proprement
+  if (idEdition !== null) terminerEdition();
+
+  idEdition = r.id;
+  photosRetirees = [];
+  if (res.data.length) {
+    photosEdition = res.data.map((i) => ({
+      url: i.image_url, apercu: i.image_url, fichier: null, enBase: true, ordreInitial: i.ordre
+    }));
+  } else if (r.image_url) {
+    // Ancienne réalisation : une seule photo, pas encore dans realisation_images
+    photosEdition = [{ url: r.image_url, apercu: r.image_url, fichier: null, enBase: false, ordreInitial: null }];
+  } else {
+    photosEdition = [];
+  }
+
+  $("titre-fr").value = r.titre_fr || "";
+  $("desc-fr").value = r.description_fr || "";
+  $("titre-en").value = r.titre_en || "";
+  $("desc-en").value = r.description_en || "";
+  $("statut").value = r.statut || "termine";
+
+  $("titre-publier").textContent = "Modifier : " + r.titre_fr;
+  $("label-photo").textContent = "Ajouter des photos (" + MAX_PHOTOS + " au total maximum)";
+  $("photo").required = false;
+  $("galerie-edition").hidden = false;
+  $("btn-publier").textContent = "Enregistrer les modifications";
+  $("btn-annuler-edition").hidden = false;
+  $("msg-publier").textContent = "";
+
+  dessinerGalerie();
+  $("section-publier").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function terminerEdition() {
+  photosEdition.forEach((p) => { if (p.fichier) URL.revokeObjectURL(p.apercu); });
+  idEdition = null;
+  photosEdition = [];
+  photosRetirees = [];
+  $("form-publier").reset();
+  $("titre-publier").textContent = "Publier une réalisation ou un projet en cours";
+  $("label-photo").textContent = TEXTE_LABEL_PUBLIER;
+  $("photo").required = true;
+  $("galerie-edition").hidden = true;
+  $("galerie-edition").innerHTML = "";
+  $("btn-publier").textContent = "Publier";
+  $("btn-annuler-edition").hidden = true;
+}
+
+$("btn-annuler-edition").addEventListener("click", () => {
+  terminerEdition();
+  $("msg-publier").textContent = "";
+});
+
+// ---------- Enregistrer une modification ----------
+async function enregistrerModification(msg, champs, anglaisPartiel) {
+  const cheminsEnvoyes = [];
+  let baseModifiee = false;
+  try {
+    if (!photosEdition.length) throw new Error("Garde au moins une photo.");
+
+    // 1) Envoyer les nouvelles photos
+    const aEnvoyer = photosEdition.filter((p) => p.fichier);
+    for (let k = 0; k < aEnvoyer.length; k++) {
+      msg.textContent = "Envoi de la photo " + (k + 1) + " sur " + aEnvoyer.length + "...";
+      const { chemin, url } = await envoyerPhoto(aEnvoyer[k].fichier, k);
+      cheminsEnvoyes.push(chemin);
+      aEnvoyer[k].url = url;
+    }
+
+    // 2) Mettre à jour la réalisation (la première photo devient la couverture)
+    msg.textContent = "Enregistrement...";
+    const maj = await db
+      .from("realisations")
+      .update({ ...champs, image_url: photosEdition[0].url })
+      .eq("id", idEdition)
+      .select("id");
+    if (maj.error) throw maj.error;
+    if (!maj.data || !maj.data.length) throw new Error("Modification refusée par la base de données.");
+    baseModifiee = true;
+
+    // 3) Supprimer les lignes des photos retirées
+    const urlsRetirees = photosRetirees.filter((p) => p.enBase).map((p) => p.url);
+    if (urlsRetirees.length) {
+      const sup = await db
+        .from("realisation_images")
+        .delete()
+        .eq("realisation_id", idEdition)
+        .in("image_url", urlsRetirees)
+        .select("image_url");
+      if (sup.error) throw sup.error;
+      if (!sup.data || sup.data.length !== urlsRetirees.length) throw new Error(MSG_REGLE_BASE);
+    }
+
+    // 4) Mettre à jour l'ordre des photos conservées, ajouter les nouvelles
+    const aInserer = [];
+    for (let i = 0; i < photosEdition.length; i++) {
+      const p = photosEdition[i];
+      if (!p.enBase) {
+        aInserer.push({ realisation_id: idEdition, image_url: p.url, ordre: i });
+      } else if (p.ordreInitial !== i) {
+        const u = await db
+          .from("realisation_images")
+          .update({ ordre: i })
+          .eq("realisation_id", idEdition)
+          .eq("image_url", p.url)
+          .select("image_url");
+        if (u.error) throw u.error;
+        if (!u.data || !u.data.length) throw new Error(MSG_REGLE_BASE);
+      }
+    }
+    if (aInserer.length) {
+      const ins = await db.from("realisation_images").insert(aInserer);
+      if (ins.error) throw ins.error;
+    }
+
+    // 5) Supprimer du stockage les fichiers des photos retirées
+    const chemins = photosRetirees.map((p) => cheminStockage(p.url)).filter(Boolean);
+    if (chemins.length) await db.storage.from("photos").remove(chemins);
+
+    terminerEdition();
+    msg.textContent = anglaisPartiel
+      ? "Modifications enregistrées. Anglais ignoré : remplis le titre ET la description pour l'activer."
+      : "Modifications enregistrées.";
+    chargerListe();
+  } catch (err) {
+    if (!baseModifiee) {
+      // Rien n'a changé en base : on nettoie les fichiers déjà envoyés
+      if (cheminsEnvoyes.length) await db.storage.from("photos").remove(cheminsEnvoyes);
+      photosEdition.forEach((p) => { if (p.fichier) p.url = null; });
+    }
+    msg.textContent = "Erreur : " + err.message;
+  }
+}
+
+// ---------- Publier une nouvelle réalisation ou enregistrer une modification ----------
 $("form-publier").addEventListener("submit", async (e) => {
   e.preventDefault();
   const msg = $("msg-publier");
   const formulaire = e.target;
-  const bouton = formulaire.querySelector('button[type="submit"]');
-  const cheminsEnvoyes = [];   // pour nettoyer en cas d'échec
+  const bouton = $("btn-publier");
+
+  // Règle "tout ou rien" pour l'anglais
+  const titreEn = $("titre-en").value.trim();
+  const descEn = $("desc-en").value.trim();
+  const anglaisComplet = titreEn && descEn;
+  const anglaisPartiel = (titreEn || descEn) && !anglaisComplet;
+
+  const champs = {
+    titre_fr: $("titre-fr").value.trim(),
+    description_fr: $("desc-fr").value.trim() || null,
+    titre_en: anglaisComplet ? titreEn : null,
+    description_en: anglaisComplet ? descEn : null,
+    statut: $("statut").value
+  };
 
   bouton.disabled = true;
+
+  // --- Mode modification ---
+  if (idEdition !== null) {
+    await enregistrerModification(msg, champs, anglaisPartiel);
+    bouton.disabled = false;
+    return;
+  }
+
+  // --- Mode nouvelle publication ---
+  const cheminsEnvoyes = [];   // pour nettoyer en cas d'échec
   msg.textContent = "Envoi en cours...";
   try {
     const fichiers = Array.from($("photo").files);
@@ -107,34 +361,21 @@ $("form-publier").addEventListener("submit", async (e) => {
     const urls = [];
     for (let i = 0; i < fichiers.length; i++) {
       msg.textContent = "Envoi de la photo " + (i + 1) + " sur " + fichiers.length + "...";
-      const blob = await reduireImage(fichiers[i]);
-      const chemin = Date.now() + "-" + i + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
-      const envoi = await db.storage.from("photos").upload(chemin, blob, { contentType: "image/jpeg" });
-      if (envoi.error) throw envoi.error;
+      const { chemin, url } = await envoyerPhoto(fichiers[i], i);
       cheminsEnvoyes.push(chemin);
-      urls.push(db.storage.from("photos").getPublicUrl(chemin).data.publicUrl);
+      urls.push(url);
     }
 
-    // 2) Règle "tout ou rien" pour l'anglais
-    const titreEn = $("titre-en").value.trim();
-    const descEn = $("desc-en").value.trim();
-    const anglaisComplet = titreEn && descEn;
-    const anglaisPartiel = (titreEn || descEn) && !anglaisComplet;
-
-    // 3) Créer la réalisation : image_url = première photo (couverture)
+    // 2) Créer la réalisation : image_url = première photo (couverture)
     const ajout = await db.from("realisations").insert({
-      titre_fr: $("titre-fr").value.trim(),
-      description_fr: $("desc-fr").value.trim() || null,
-      titre_en: anglaisComplet ? titreEn : null,
-      description_en: anglaisComplet ? descEn : null,
+      ...champs,
       image_url: urls[0],
-      statut: $("statut").value,
       ordre: 0,
       visible: true
     }).select("id").single();
     if (ajout.error) throw ajout.error;
 
-    // 4) Enregistrer toutes les images (la première a ordre = 0)
+    // 3) Enregistrer toutes les images (la première a ordre = 0)
     const lignes = urls.map((u, i) => ({ realisation_id: ajout.data.id, image_url: u, ordre: i }));
     const imgs = await db.from("realisation_images").insert(lignes);
     if (imgs.error) {
@@ -158,7 +399,7 @@ $("form-publier").addEventListener("submit", async (e) => {
   }
 });
 
-// ---------- Liste : changer le statut, masquer, supprimer ----------
+// ---------- Liste : modifier, changer le statut, masquer, supprimer ----------
 function creerBouton(texte, action) {
   const b = document.createElement("button");
   b.type = "button";
@@ -190,6 +431,9 @@ async function supprimerRealisation(r) {
 
   // 3) Supprimer les fichiers (on ignore une éventuelle erreur)
   if (chemins.length) await db.storage.from("photos").remove(chemins);
+
+  // Si on était en train de la modifier, on ferme le mode modification
+  if (idEdition === r.id) { terminerEdition(); $("msg-publier").textContent = ""; }
   chargerListe();
 }
 
@@ -214,6 +458,7 @@ async function chargerListe() {
 
     ligne.append(
       titre,
+      creerBouton("Modifier", () => commencerEdition(r)),
       creerBouton(r.statut === "en_cours" ? "Marquer terminé" : "Marquer en cours",
         () => majRealisation(r.id, { statut: r.statut === "en_cours" ? "termine" : "en_cours" })),
       creerBouton(r.visible ? "Masquer" : "Afficher",
@@ -223,6 +468,7 @@ async function chargerListe() {
     zone.appendChild(ligne);
   });
 }
+
 // ---------- Infos du site (table reglages) ----------
 
 // Vérifie qu'un lien est bien une page Facebook en https (même règle que le site public)
@@ -296,7 +542,6 @@ $("form-apropos").addEventListener("submit", async (e) => {
   const { error } = await db.from("reglages").upsert(lignes);
   msg.textContent = error ? "Erreur : " + error.message : "Texte enregistré.";
 });
-
 
 // ---------- Changer le mot de passe (Supabase Auth, pas une table) ----------
 $("form-mdp").addEventListener("submit", async (e) => {

@@ -1,39 +1,45 @@
 /* ==================================================
-   style.css : site HD TECHNOLOGIE
-   Partie B (Steeve) : l'ordre des règles compte !
+   style.css : site HD TECHNOLOGIE (version nettoyée)
+   Organisation : 1 Variables, 2 Base, 3 En-tête, 4 Boutons,
+   5 Sections, 6 Accueil, 7 Services, 8 À propos, 9 Réalisations,
+   10 Modale + visionneuse, 11 Contact, 12 Devis, 13 Pied de page,
+   14 Apparition au scroll et animations réduites
    ================================================== */
 
 
-/* ---------- 1. Variables de couleurs ---------- */
+/* ---------- 1. Variables ---------- */
 :root {
-  --bleu: #1E2A8A;        /* bleu principal : à remplacer par la vraie couleur du logo */
-  --bleu-fonce: #0F1650;  /* bleu foncé : pied de page, début du dégradé */
-  --bleu-clair: #E8EAF8;  /* fond lavande clair des sections */
+  --bleu: #1E2A8A;
+  --bleu-fonce: #0F1650;
+  --bleu-clair: #E8EAF8;
   --blanc: #FFFFFF;
-  --texte: #1A1F3D;       /* texte courant */
-  --header-h: 70px;       /* hauteur de l'en-tête (utilisée à plusieurs endroits) */
+  --texte: #1A1F3D;
+  --accent: #38BDF8;      /* cyan : petits accents seulement */
+  --vert: #1E9E55;        /* bouton WhatsApp */
+  --vert-fonce: #17803F;
+  --header-h: 84px;       /* hauteur de l'en-tête */
 }
 
 
-/* ---------- 2. Réglages de base ---------- */
+/* ---------- 2. Base ---------- */
 *, *::before, *::after {
-  box-sizing: border-box;   /* la largeur inclut le padding */
+  box-sizing: border-box;
 }
 
 html {
-  scroll-behavior: smooth;  /* défilement doux quand on clique sur un lien du menu */
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
-  font-family: "Montserrat", Arial, sans-serif;  /* Arial si Montserrat ne charge pas */
+  font-family: "Montserrat", Arial, sans-serif;
   color: var(--texte);
   background: var(--blanc);
   line-height: 1.6;
 }
 
 img {
-  max-width: 100%;   /* une image ne dépasse jamais son conteneur */
+  max-width: 100%;
   height: auto;
 }
 
@@ -42,109 +48,236 @@ a {
   text-decoration: none;
 }
 
-/* Le JavaScript cache/montre des blocs avec l'attribut hidden : cette règle le rend fiable */
+/* Le JavaScript cache/montre des blocs avec l'attribut hidden */
 [hidden] {
   display: none !important;
 }
 
 .container {
   width: 100%;
-  max-width: 1100px;   /* largeur maximale du contenu */
-  margin: 0 auto;      /* centré */
-  padding: 0 20px;     /* marge intérieure sur téléphone */
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px;
 }
 
 
-/* ---------- 3. En-tête fixe ---------- */
+/* ---------- 3. En-tête, logo, menu ---------- */
 .header {
-  position: fixed;          /* reste en haut quand on défile */
+  position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: var(--header-h);
   background: var(--blanc);
-  box-shadow: 0 2px 10px rgba(15, 22, 80, 0.12);
-  z-index: 100;             /* au-dessus du reste de la page */
+  border-bottom: 1px solid rgba(30, 42, 138, 0.08);
+  z-index: 100;
+  transition: height 0.3s, box-shadow 0.3s;
+}
+
+.header.scrolled {
+  height: 70px;
+  box-shadow: 0 6px 24px rgba(15, 22, 80, 0.14);
 }
 
 .header-inner {
   height: 100%;
   display: flex;
-  align-items: center;             /* centré verticalement */
-  justify-content: space-between;  /* logo à gauche, actions à droite */
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
 }
 
 .logo {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
+  padding: 4px 0;
 }
 
 .logo-img {
-  height: 44px;
+  display: block;
+  height: 68px;
   width: auto;
+  max-width: 300px;
+  object-fit: contain;
+  mix-blend-mode: multiply;      /* le blanc du fichier devient invisible */
+  transition: height 0.3s;
+}
+
+.header.scrolled .logo-img {
+  height: 56px;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-
-/* ---------- 4. Menu sur ordinateur ---------- */
+/* Menu */
 .nav-list {
-  list-style: none;   /* enlève les puces */
+  list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;      /* les liens en ligne */
-  gap: 24px;
+  display: flex;
+  gap: 4px;
 }
 
 .nav-list a {
   font-weight: 600;
-  font-size: 0.95rem;
   color: var(--bleu);
-  padding: 6px 2px;
-  border-bottom: 2px solid transparent;   /* trait invisible, visible au survol */
+  border-bottom: 2px solid transparent;
 }
 
-.nav-list a:hover {
-  border-bottom-color: var(--bleu);
+.nav-list a.active {
+  border-bottom-color: var(--accent);
 }
 
+/* Bouton de langue */
 .lang-btn {
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--bleu);
   background: transparent;
   border: 1px solid var(--bleu);
-  color: var(--bleu);
-  border-radius: 6px;
-  padding: 6px 10px;
-  font-weight: 600;
-  font-family: inherit;   /* un bouton n'hérite pas la police par défaut */
+  border-radius: 10px;
   cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.lang-btn:hover {
+  background: var(--bleu);
+  color: var(--blanc);
+}
+
+/* Burger (caché sur ordinateur) */
+.burger {
+  display: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--bleu);
+  border-radius: 10px;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.burger span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--bleu);
+  transition: transform 0.25s, opacity 0.25s;
+}
+
+.burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* Ordinateur : liens en pastilles */
+@media (min-width: 961px) {
+  .nav-list a {
+    padding: 8px 16px;
+    font-size: 0.92rem;
+    border-bottom-color: transparent;
+    border-radius: 999px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .nav-list a:hover,
+  .nav-list a.active {
+    background: var(--bleu-clair);
+  }
+}
+
+/* Tablette et téléphone : menu burger */
+@media (max-width: 960px) {
+  .burger {
+    display: flex;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: var(--header-h);
+    left: 0;
+    width: 100%;
+    background: var(--blanc);
+    border-top: 1px solid var(--bleu-clair);
+    box-shadow: 0 8px 12px rgba(15, 22, 80, 0.12);
+  }
+
+  .header.scrolled .nav {
+    top: 70px;
+  }
+
+  .nav.open {
+    display: block;
+  }
+
+  .nav-list {
+    flex-direction: column;
+    gap: 0;
+    padding: 10px 20px 16px;
+  }
+
+  .nav-list a {
+    display: block;
+    padding: 14px 4px;
+    font-size: 1rem;
+    border-bottom: 1px solid var(--bleu-clair);
+  }
+
+  .nav-list a.active {
+    font-weight: 800;
+    border-bottom-color: var(--accent);
+  }
+}
+
+@media (max-width: 768px) {
+  .header-actions { gap: 8px; }
+  .lang-btn { padding: 6px 8px; font-size: 0.8rem; }
+  .logo-img { height: 52px; max-width: 200px; }
+  .header.scrolled .logo-img { height: 46px; }
 }
 
 
-/* ---------- 5. Boutons ---------- */
+/* ---------- 4. Boutons ---------- */
 .btn {
   display: inline-block;
   background: var(--bleu);
   color: var(--blanc);
   font-weight: 600;
   padding: 10px 20px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 2px solid var(--bleu);
-  transition: background 0.2s, color 0.2s;   /* changement doux au survol */
+  box-shadow: 0 4px 14px rgba(15, 22, 80, 0.18);
+  transition: background 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .btn:hover {
   background: var(--bleu-fonce);
   border-color: var(--bleu-fonce);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 22, 80, 0.25);
+}
+
+.btn:focus-visible {
+  outline: 3px solid rgba(56, 189, 248, 0.6);
+  outline-offset: 2px;
 }
 
 .btn-outline {
   background: transparent;
   color: var(--bleu);
+  box-shadow: none;
 }
 
 .btn-outline:hover {
@@ -152,68 +285,200 @@ a {
   color: var(--blanc);
 }
 
+/* WhatsApp : vert, avec icône */
 .btn-whatsapp {
-  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
   font-size: 0.9rem;
+  color: var(--blanc);
+  background: var(--vert);
+  border-color: var(--vert);
+  box-shadow: 0 4px 12px rgba(30, 158, 85, 0.3);
+}
+
+.btn-whatsapp:hover {
+  background: var(--vert-fonce);
+  border-color: var(--vert-fonce);
+}
+
+.btn-whatsapp::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5z'/%3E%3Cpath d='M9 9.5c0 3 2.5 5.5 5.5 5.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5z'/%3E%3Cpath d='M9 9.5c0 3 2.5 5.5 5.5 5.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Très petits écrans : on cache le WhatsApp de l'en-tête (pas celui de l'accueil) */
+@media (max-width: 480px) {
+  .btn-whatsapp {
+    display: none;
+  }
 }
 
 
-/* ---------- 6. Sections et titres ---------- */
+/* ---------- 5. Sections et titres ---------- */
 .section {
   padding: 80px 0;
-  scroll-margin-top: var(--header-h);   /* l'en-tête ne cache pas la section */
+  scroll-margin-top: var(--header-h);
 }
 
 .section:nth-of-type(even) {
-  background: var(--bleu-clair);   /* une section sur deux en lavande clair */
+  background: var(--bleu-clair);
 }
 
 .section-title {
-  font-size: clamp(1.5rem, 4vw, 2.2rem);   /* s'adapte à l'écran */
+  margin: 0 0 30px;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
   font-weight: 800;
   color: var(--bleu);
+}
+
+.section-title::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--bleu), var(--accent));
+}
+
+.section-intro {
+  max-width: 640px;
   margin: 0 0 30px;
+  font-size: 1.05rem;
 }
 
 
-/* ---------- 7. Section Accueil (hero) ----------
-   Doit venir APRÈS .section : à précision égale, la dernière règle gagne. */
+/* ---------- 6. Accueil (hero) ---------- */
 .hero {
-  min-height: 100vh;        /* au moins la hauteur de l'écran */
+  position: relative;
+  overflow: hidden;
   display: flex;
-  align-items: center;      /* contenu centré verticalement */
-  padding-top: calc(var(--header-h) + 40px);   /* ne passe pas sous l'en-tête fixe */
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: calc(var(--header-h) + 40px);
+  padding-bottom: 60px;
   color: var(--blanc);
   background: linear-gradient(160deg, var(--bleu-fonce) 0%, var(--bleu) 60%, #5560C4 100%);
 }
 
-.hero h1 {
-  font-size: clamp(2rem, 6vw, 3.5rem);
-  font-weight: 800;
-  letter-spacing: 1px;
-  margin: 0 0 8px;
+/* Animation de fond (canvas créé par js/fond.js) */
+.hero-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
 }
 
-.slogan {
-  font-size: 1.1rem;
-  letter-spacing: 3px;
+/* Léger dégradé sombre côté texte */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(15, 22, 80, 0.45) 0%, rgba(15, 22, 80, 0) 65%);
+}
+
+.hero .container {
+  position: relative;
+  z-index: 1;               /* le texte reste au-dessus de l'animation */
+}
+
+.hero-contenu {
+  max-width: 680px;
+  padding: 20px 0 60px;
+}
+
+/* Entrée du texte, élément après élément */
+@keyframes monter {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.hero-contenu > * {
+  animation: monter 0.8s ease both;
+}
+.hero-contenu > :nth-child(1) { animation-delay: 0.05s; }
+.hero-contenu > :nth-child(2) { animation-delay: 0.15s; }
+.hero-contenu > :nth-child(3) { animation-delay: 0.28s; }
+.hero-contenu > :nth-child(4) { animation-delay: 0.4s; }
+.hero-contenu > :nth-child(5) { animation-delay: 0.52s; }
+
+/* Badge « Bohicon · Cotonou » */
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+  padding: 7px 16px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 2px;
   text-transform: uppercase;
-  margin: 0 0 20px;
-  opacity: 0.9;
+  color: var(--blanc);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.hero-badge-point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+  animation: pulsation 2s infinite;
+}
+
+@keyframes pulsation {
+  70%  { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
+
+.hero-nom {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.hero h1.slogan {
+  margin: 0 0 24px;
+  font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.12;
+  text-shadow: 0 4px 24px rgba(15, 22, 80, 0.35);
 }
 
 .hero-text {
-  max-width: 560px;
-  margin: 0 0 28px;
+  max-width: 520px;
+  margin: 0 0 40px;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  opacity: 0.92;
 }
 
 .hero-buttons {
   display: flex;
-  flex-wrap: wrap;   /* les boutons passent à la ligne si pas de place */
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
-/* Sur fond bleu, le bouton plein devient blanc ; le bouton "contour" reste transparent */
+/* Boutons sur fond bleu : plein = blanc, contour = transparent */
 .hero .btn {
   background: var(--blanc);
   color: var(--bleu);
@@ -235,168 +500,146 @@ a {
   color: var(--bleu);
 }
 
-
-/* ---------- 7b. Animation de fond (canvas créé par js/fond.js) ---------- */
-.hero {
-  position: relative;   /* le canvas se place par rapport à l'accueil */
-  overflow: hidden;     /* rien ne dépasse de la section */
-}
-
-.hero-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none; /* les clics passent à travers, les boutons restent cliquables */
-}
-
-.hero .container {
-  position: relative;
-  z-index: 1;           /* le texte reste au-dessus de l'animation */
-}
-
-
-/* ---------- 8. Pied de page ---------- */
-.footer {
-  background: var(--bleu-fonce);
+/* WhatsApp de l'accueil : vert, toujours visible */
+.hero .btn-whatsapp {
+  display: inline-flex;
   color: var(--blanc);
-  text-align: center;
-  padding: 40px 0;
+  background: var(--vert);
+  border-color: var(--vert);
 }
 
-.footer-name {
-  font-weight: 800;
-  font-size: 1.2rem;
-  margin: 0;
+.hero .btn-whatsapp:hover {
+  background: var(--vert-fonce);
+  border-color: var(--vert-fonce);
 }
 
-.footer-slogan {
-  margin: 4px 0 16px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  font-size: 0.8rem;
-  opacity: 0.85;
+.hero .hero-buttons .btn {
+  padding: 14px 28px;
+  font-size: 1rem;
 }
 
-.footer-copy {
-  margin: 0;
-  font-size: 0.8rem;
-  opacity: 0.7;
-}
-
-/* Lien discret « Espace admin » en pied de page */
-.footer-admin {
-  display: inline-block;
-  margin-top: 14px;
-  padding: 8px 6px;               /* zone de toucher confortable sur téléphone */
-  font-size: 0.8rem;
-  text-decoration: underline;
-  opacity: 0.6;
-  transition: opacity 0.2s;
-}
-
-.footer-admin:hover,
-.footer-admin:focus-visible {
-  opacity: 1;
-}
-
-
-/* ---------- 9. Version téléphone (burger) : toujours à la FIN ---------- */
-
-/* Le bouton burger : caché sur ordinateur */
-.burger {
-  display: none;
-  width: 42px;
+/* Indicateur de défilement */
+.hero-scroll {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  z-index: 1;
+  width: 26px;
   height: 42px;
-  padding: 0;
-  background: transparent;
-  border: 1px solid var(--bleu);
-  border-radius: 6px;
-  cursor: pointer;
-  flex-direction: column;   /* les 3 traits les uns sous les autres */
-  align-items: center;
+  margin-left: -13px;
+  display: flex;
   justify-content: center;
-  gap: 5px;
+  padding-top: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 14px;
+  transition: border-color 0.2s;
 }
 
-.burger span {
-  display: block;
-  width: 22px;
-  height: 2px;
-  background: var(--bleu);
+.hero-scroll:hover {
+  border-color: var(--blanc);
 }
 
-/* Écrans de 960 px de large ou moins : le menu passe en burger */
-@media (max-width: 960px) {
-  .burger {
-    display: flex;
-  }
+.hero-scroll span {
+  width: 4px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--blanc);
+  animation: defile 1.6s ease-in-out infinite;
+}
 
-  .nav {
-    display: none;                 /* menu caché par défaut */
-    position: absolute;            /* se place sous l'en-tête */
-    top: var(--header-h);
-    left: 0;
-    width: 100%;
-    background: var(--blanc);
-    box-shadow: 0 8px 12px rgba(15, 22, 80, 0.12);
-  }
+@keyframes defile {
+  0%   { opacity: 0; transform: translateY(0); }
+  30%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(14px); }
+}
 
-  .nav.open {
-    display: block;                /* affiché quand JavaScript ajoute "open" */
-  }
+@media (max-height: 600px), (max-width: 480px) {
+  .hero-scroll { display: none; }
+}
 
-  .nav-list {
+@media (max-width: 768px) {
+  .hero {
     flex-direction: column;
-    gap: 0;
-    padding: 10px 20px 16px;
+    min-height: 0;
+    padding-bottom: 40px;
   }
 
-  .nav-list a {
-    display: block;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--bleu-clair);
+  .hero::after {
+    background: linear-gradient(180deg, rgba(15, 22, 80, 0.35) 0%, rgba(15, 22, 80, 0) 70%);
   }
+
+  .hero-contenu { padding: 10px 0 30px; }
+  .hero-badge { margin-bottom: 20px; }
+  .hero h1.slogan { margin-bottom: 18px; font-size: clamp(2rem, 9vw, 2.6rem); }
+  .hero-text { margin-bottom: 30px; font-size: 1rem; }
+  .hero .hero-buttons .btn { padding: 12px 22px; }
+  .hero-scroll { display: none; }
 }
 
-/* Très petits écrans : on cache le bouton WhatsApp de l'en-tête pour garder de la place */
-@media (max-width: 480px) {
-  .btn-whatsapp {
-    display: none;
-  }
-}
 
-
-/* ---------- 10. Section Services : grille et cartes ---------- */
-.section-intro {
-  max-width: 640px;
-  margin: 0 0 30px;
-  font-size: 1.05rem;
-}
-
+/* ---------- 7. Services ---------- */
 .services-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));   /* colonnes adaptatives */
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 24px;
 }
 
 .service-card {
+  position: relative;
+  overflow: hidden;
+  padding: 32px 26px 28px;
   background: var(--blanc);
-  border-radius: 12px;
-  padding: 28px 24px;
+  border: 1px solid var(--bleu-clair);
+  border-radius: 16px;
   box-shadow: 0 4px 16px rgba(15, 22, 80, 0.08);
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .service-card:hover {
-  transform: translateY(-4px);   /* la carte monte un peu */
+  transform: translateY(-4px);
   box-shadow: 0 10px 24px rgba(15, 22, 80, 0.16);
 }
 
+.service-card::before {          /* trait qui se déploie au survol */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--bleu), var(--accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+
+.service-card:hover::before {
+  transform: scaleX(1);
+}
+
+.service-icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--bleu), #4452C9);
+  box-shadow: 0 8px 18px rgba(30, 42, 138, 0.28);
+  transition: transform 0.3s ease;
+}
+
+.service-card:hover .service-icon-wrap {
+  transform: scale(1.07) rotate(-4deg);
+}
+
+.service-icon-wrap .service-icon {
+  width: 32px;
+  height: 32px;
+  background-color: var(--blanc);
+}
+
 .service-title {
-  margin: 16px 0 8px;
+  margin: 20px 0 8px;
   font-size: 1.15rem;
   color: var(--bleu);
 }
@@ -405,59 +648,52 @@ a {
   margin: 0;
 }
 
-
-/* ---------- 11. Icônes des services (dessinées en CSS avec mask-image) ---------- */
+/* Icônes : la forme vient de la variable --icone (une seule règle de masque) */
 .service-icon {
-  display: block; 
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3C/svg%3E");
+  display: block;
   width: 48px;
   height: 48px;
-  background-color: var(--bleu);   /* couleur de l'icône */
+  background-color: var(--bleu);
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
   -webkit-mask-size: contain;
   mask-size: contain;
-  /* icône par défaut : un rond */
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--icone);
+  mask-image: var(--icone);
 }
 
 .service-icon[data-icone="reseau"] {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='5' r='2.5'/%3E%3Ccircle cx='5' cy='19' r='2.5'/%3E%3Ccircle cx='19' cy='19' r='2.5'/%3E%3Cpath d='M12 7.5v4M12 11.5l-5.5 5.5M12 11.5l5.5 5.5'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='5' r='2.5'/%3E%3Ccircle cx='5' cy='19' r='2.5'/%3E%3Ccircle cx='19' cy='19' r='2.5'/%3E%3Cpath d='M12 7.5v4M12 11.5l-5.5 5.5M12 11.5l5.5 5.5'/%3E%3C/svg%3E");
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='5' r='2.5'/%3E%3Ccircle cx='5' cy='19' r='2.5'/%3E%3Ccircle cx='19' cy='19' r='2.5'/%3E%3Cpath d='M12 7.5v4M12 11.5l-5.5 5.5M12 11.5l5.5 5.5'/%3E%3C/svg%3E");
 }
 
 .service-icon[data-icone="camera"] {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='6' width='14' height='12' rx='2'/%3E%3Cpath d='M16 10l6-3v10l-6-3z'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='6' width='14' height='12' rx='2'/%3E%3Cpath d='M16 10l6-3v10l-6-3z'/%3E%3C/svg%3E");
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='6' width='14' height='12' rx='2'/%3E%3Cpath d='M16 10l6-3v10l-6-3z'/%3E%3C/svg%3E");
 }
 
 .service-icon[data-icone="securite"] {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E");
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E");
 }
 
 .service-icon[data-icone="domotique"] {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8'/%3E%3Cpath d='M5 10v10h14V10'/%3E%3Cpath d='M10 20v-6h4v6'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8'/%3E%3Cpath d='M5 10v10h14V10'/%3E%3Cpath d='M10 20v-6h4v6'/%3E%3C/svg%3E");
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8'/%3E%3Cpath d='M5 10v10h14V10'/%3E%3Cpath d='M10 20v-6h4v6'/%3E%3C/svg%3E");
 }
 
 .service-icon[data-icone="energie"] {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1'/%3E%3C/svg%3E");
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1'/%3E%3C/svg%3E");
 }
 
 .service-icon[data-icone="code"] {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5'/%3E%3Cpath d='M16 7l5 5-5 5'/%3E%3Cpath d='M14 4l-4 16'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5'/%3E%3Cpath d='M16 7l5 5-5 5'/%3E%3Cpath d='M14 4l-4 16'/%3E%3C/svg%3E");
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5'/%3E%3Cpath d='M16 7l5 5-5 5'/%3E%3Cpath d='M14 4l-4 16'/%3E%3C/svg%3E");
 }
 
 
-/* ---------- 12. Section À propos ---------- */
+/* ---------- 8. À propos ---------- */
 .about {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;   /* le texte prend un peu plus de place */
+  grid-template-columns: 1.3fr 1fr;
   gap: 40px;
   align-items: start;
 }
@@ -465,6 +701,41 @@ a {
 .about-text {
   margin: 0;
   font-size: 1.05rem;
+}
+
+.about-bloc .about-text + .about-text {
+  margin-top: 16px;
+}
+
+.about-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 260px;
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--blanc);
+  border-radius: 12px;
+  background: linear-gradient(160deg, var(--bleu-fonce) 0%, var(--bleu) 60%, #5560C4 100%);
+  box-shadow: 0 10px 24px rgba(15, 22, 80, 0.2);
+}
+
+.about-logo {
+  width: 70%;
+  max-width: 240px;
+  height: auto;
+  filter: grayscale(1) invert(1);
+  mix-blend-mode: screen;
+}
+
+.about-slogan {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
 
 .about-points {
@@ -475,11 +746,16 @@ a {
   gap: 14px;
 }
 
+.about-points-row {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 40px;
+}
+
 .about-point {
+  padding: 14px 18px;
   background: var(--blanc);
   border-left: 4px solid var(--bleu);
   border-radius: 8px;
-  padding: 14px 18px;
   box-shadow: 0 4px 16px rgba(15, 22, 80, 0.08);
 }
 
@@ -493,183 +769,255 @@ a {
   font-size: 0.9rem;
 }
 
-/* Sur tablette et téléphone : une seule colonne */
+.about-villes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+
 @media (max-width: 768px) {
   .about {
     grid-template-columns: 1fr;
     gap: 24px;
   }
-}
 
-
-/* ---------- 13. Bouton de langue et logo ---------- */
-.lang-btn {
-  white-space: nowrap;   /* le texte ne passe pas sur deux lignes */
-}
-
-.logo {
-  flex-shrink: 0;        /* le logo ne se fait jamais écraser */
-}
-
-/* Téléphone : boutons plus compacts pour garder la place du logo et du burger */
-@media (max-width: 768px) {
-  .header-actions {
-    gap: 8px;
-  }
-
-  .lang-btn {
-    padding: 6px 8px;
-    font-size: 0.8rem;
+  .about-points-row {
+    grid-template-columns: 1fr;
+    margin-top: 24px;
   }
 }
 
-/* ---------- 14. Section Réalisations : grille et cartes ---------- */
-.realisations-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));   /* cartes plus larges */
-  gap: 28px;
-}
 
-.realisation-card {
-  position: relative;          /* le badge de statut se place par rapport à la carte */
+/* ---------- 9. Réalisations : filtres et grille ---------- */
+.realisations-filtres {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 32px;
+}
+
+.filtre-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--bleu);
   background: var(--blanc);
-  border: 1px solid var(--bleu-clair);   /* la section est sur fond blanc : le contour fait ressortir la carte */
-  border-radius: 12px;
-  overflow: hidden;            /* l'image suit les coins arrondis */
-  box-shadow: 0 4px 16px rgba(15, 22, 80, 0.08);
-  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1.5px solid #C5CAE6;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
 }
 
-.realisation-card:hover {
+.filtre-btn:hover {
+  border-color: var(--bleu);
+  transform: translateY(-1px);
+}
+
+.filtre-btn.actif {
+  color: var(--blanc);
+  background: var(--bleu);
+  border-color: var(--bleu);
+}
+
+.filtre-btn:focus-visible {
+  outline: 3px solid rgba(56, 189, 248, 0.6);
+  outline-offset: 2px;
+}
+
+.filtre-nombre {
+  min-width: 22px;
+  padding: 1px 7px;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--bleu);
+  background: var(--bleu-clair);
+  border-radius: 999px;
+}
+
+.filtre-btn.actif .filtre-nombre {
+  color: var(--blanc);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.projets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.projet-card {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--bleu-fonce);
+  box-shadow: 0 4px 16px rgba(15, 22, 80, 0.12);
+  cursor: pointer;
+  animation: apparitionCarte 0.5s ease both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.projet-card:hover,
+.projet-card:focus-visible {
   transform: translateY(-4px);
-  box-shadow: 0 10px 24px rgba(15, 22, 80, 0.16);
+  box-shadow: 0 14px 30px rgba(15, 22, 80, 0.25);
 }
 
-.realisation-img {
+.projet-card:focus-visible {
+  outline: 3px solid rgba(56, 189, 248, 0.7);
+  outline-offset: 3px;
+}
+
+.projet-img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;         /* cadre proportionnel : la hauteur suit la largeur de la carte */
-  object-fit: contain;         /* l'image entière est visible, sans coupe */
-  background: var(--bleu-clair);   /* bandes de couleur si la photo n'a pas les mêmes proportions */
+  height: 100%;
+  object-fit: cover;               /* la modale montre l'image entière */
+  transition: transform 0.6s ease;
 }
 
-/* Badge de statut posé en haut à gauche de l'image */
+.projet-card:hover .projet-img,
+.projet-card:focus-visible .projet-img {
+  transform: scale(1.07);
+}
+
+/* Voile bleu au survol */
+.projet-voile {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(30, 42, 138, 0.72);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.projet-voile span {
+  padding: 10px 22px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--bleu);
+  background: var(--blanc);
+  border-radius: 999px;
+  transform: translateY(10px);
+  transition: transform 0.3s;
+}
+
+.projet-card:hover .projet-voile,
+.projet-card:focus-visible .projet-voile {
+  opacity: 1;
+}
+
+.projet-card:hover .projet-voile span,
+.projet-card:focus-visible .projet-voile span {
+  transform: none;
+}
+
+/* Badge de statut (aussi utilisé par js/realisations.js) */
 .realisation-statut {
   position: absolute;
   top: 12px;
   left: 12px;
   padding: 4px 12px;
-  border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.4;
   color: var(--blanc);
-  background: var(--bleu);     /* couleur par défaut si data-statut est absent */
+  background: var(--bleu);
+  border-radius: 999px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
-.realisation-statut[data-statut="en_cours"] {
-  background: #C2570C;         /* orange foncé : travaux en cours */
-}
+.realisation-statut[data-statut="en_cours"] { background: #C2570C; }
+.realisation-statut[data-statut="termine"]  { background: #1E7A45; }
 
-.realisation-statut[data-statut="termine"] {
-  background: #1E7A45;         /* vert : réalisation terminée */
-}
-
-.realisation-title {
-  margin: 18px 22px 8px;
-  font-size: 1.2rem;
-  color: var(--bleu);
-}
-
-.realisation-text {
-  margin: 0 22px 24px;
-  font-size: 1rem;
-}
-
-/* ---------- 15. Carrousel des réalisations ---------- */
-.carousel {
-  position: relative;               /* les flèches se placent par rapport au carrousel */
-}
-
-/* La piste : les cartes en ligne, qui défilent horizontalement */
-.realisations-grid {
-  display: flex;
-  gap: 28px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;    /* chaque carte s'arrête bien alignée */
-  scroll-padding-inline: 4px;
-  padding: 10px 4px 24px;           /* place pour l'ombre et la montée de la carte au survol */
-  scrollbar-width: none;            /* cache la barre de défilement (Firefox) */
-}
-
-.realisations-grid::-webkit-scrollbar {
-  display: none;                    /* cache la barre de défilement (Chrome, Safari) */
-}
-
-/* Une carte : 2 par ligne sur ordinateur */
-.realisation-card {
-  flex: 0 0 calc((100% - 28px) / 2);
-  scroll-snap-align: start;
-  cursor: pointer;                  /* un clic ouvre la modale */
-}
-
-.realisation-img {
-  aspect-ratio: 4 / 3;
-  height: auto;
-  object-fit: contain;              /* l'image entière, sans coupe */
-}
-
-/* Les flèches */
-.carousel-btn {
+/* Titre sur dégradé, en bas de l'image */
+.projet-infos {
   position: absolute;
-  top: 40%;                         /* à hauteur de l'image */
-  transform: translateY(-50%);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 48px 64px 18px 20px;
+  color: var(--blanc);
+  background: linear-gradient(to top, rgba(15, 22, 80, 0.92) 0%, rgba(15, 22, 80, 0.5) 55%, transparent 100%);
+  pointer-events: none;
+}
+
+.projet-titre {
+  margin: 0;
   font-size: 1.1rem;
-  color: var(--bleu);
-  background: var(--blanc);
-  border: 1px solid var(--bleu-clair);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.projet-fleche {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 0.9rem;
+  color: var(--blanc);
+  background: rgba(255, 255, 255, 0.2);
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
   border-radius: 50%;
-  box-shadow: 0 4px 12px rgba(15, 22, 80, 0.2);
-  cursor: pointer;
+  pointer-events: none;
   transition: background 0.2s, color 0.2s;
 }
 
-.carousel-btn:hover {
-  background: var(--bleu);
-  color: var(--blanc);
+.projet-card:hover .projet-fleche {
+  color: var(--bleu-fonce);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
-.carousel-btn:focus-visible {
-  outline: 3px solid rgba(30, 42, 138, 0.35);
-  outline-offset: 2px;
+/* Écrans tactiles : pas de survol, la petite flèche suffit */
+@media (hover: none) {
+  .projet-voile { display: none; }
 }
 
-.carousel-prev {
-  left: 8px;
+.projets-plus {
+  margin-top: 36px;
+  text-align: center;
 }
 
-.carousel-next {
-  right: 8px;
+.projets-plus .btn {
+  padding: 12px 28px;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
 }
 
-/* Téléphone : une seule carte à la fois */
-@media (max-width: 700px) {
-  .realisation-card {
-    flex-basis: 100%;
+@keyframes apparitionCarte {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (max-width: 640px) {
+  .projets-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
 }
 
-/* ---------- 16. Modale d'une réalisation ---------- */
+
+/* ---------- 10. Modale d'une réalisation et visionneuse ---------- */
 .modale {
   position: fixed;
   inset: 0;
@@ -680,12 +1028,10 @@ a {
   padding: 24px;
 }
 
-/* L'attribut hidden est géré par la règle [hidden] du début du fichier */
-
 .modale-fond {
   position: absolute;
   inset: 0;
-  background: rgba(8, 12, 40, 0.88);   /* fond sombre */
+  background: rgba(8, 12, 40, 0.88);
 }
 
 .modale-contenu {
@@ -693,10 +1039,10 @@ a {
   width: 100%;
   max-width: 1000px;
   max-height: 92vh;
-  overflow-y: auto;                 /* le texte défile si la fenêtre est trop petite */
+  overflow-y: auto;
+  padding-bottom: 28px;
   background: var(--blanc);
   border-radius: 14px;
-  padding-bottom: 28px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 
@@ -710,7 +1056,7 @@ a {
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin: 10px 10px -54px auto;     /* -54px = hauteur + marge : il chevauche la galerie */
+  margin: 10px 10px -54px auto;
   padding: 0;
   font-size: 1.8rem;
   line-height: 1;
@@ -726,7 +1072,6 @@ a {
   background: var(--bleu);
 }
 
-/* Galerie */
 .modale-galerie {
   position: relative;
   display: flex;
@@ -743,6 +1088,12 @@ a {
   width: 100%;
   max-height: 65vh;
   object-fit: contain;              /* image entière, jamais coupée */
+  cursor: zoom-in;
+}
+
+.modale-image:focus-visible {
+  outline: 3px solid #9AA4FF;
+  outline-offset: -3px;
 }
 
 .modale-btn {
@@ -791,17 +1142,16 @@ a {
   border-radius: 999px;
 }
 
-/* Texte */
 .modale-statut {
   display: inline-block;
   margin: 20px 28px 0;
   padding: 4px 12px;
-  border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.4;
   color: var(--blanc);
   background: var(--bleu);
+  border-radius: 999px;
 }
 
 .modale-statut[data-statut="en_cours"] { background: #C2570C; }
@@ -817,52 +1167,10 @@ a {
   margin: 0 28px;
   font-size: 1.05rem;
   line-height: 1.7;
-  white-space: pre-line;            /* respecte les retours à la ligne de la description */
+  white-space: pre-line;            /* respecte les retours à la ligne */
 }
 
-/* Téléphone : la modale prend tout l'écran */
-@media (max-width: 600px) {
-  .modale {
-    padding: 0;
-  }
-
-  .modale-contenu {
-    max-width: none;
-    height: 100%;
-    max-height: 100vh;
-    max-height: 100dvh;             /* tient compte de la barre d'adresse du téléphone */
-    border-radius: 0;
-  }
-
-  .modale-galerie {
-    border-radius: 0;
-  }
-
-  .modale-image {
-    max-height: 50vh;
-  }
-
-  .modale-statut {
-    margin: 18px 18px 0;
-  }
-
-  .modale-contenu h3,
-  .modale-contenu p {
-    margin-left: 18px;
-    margin-right: 18px;
-  }
-}
-
-/* ---------- 17. Visionneuse plein écran des images ---------- */
-.modale-image {
-  cursor: zoom-in;                  /* indique qu'un clic agrandit */
-}
-
-.modale-image:focus-visible {
-  outline: 3px solid #9AA4FF;
-  outline-offset: -3px;
-}
-
+/* Visionneuse plein écran */
 .lightbox {
   position: fixed;
   inset: 0;
@@ -878,7 +1186,7 @@ a {
   display: block;
   max-width: 100%;
   max-height: 100%;
-  object-fit: contain;              /* image entière, jamais coupée */
+  object-fit: contain;
   user-select: none;
 }
 
@@ -940,11 +1248,31 @@ a {
   border-radius: 999px;
 }
 
-/* Téléphone : l'image prend presque tout l'écran, les flèches se posent dessus */
+/* Téléphone : la modale prend tout l'écran */
 @media (max-width: 600px) {
-  .lightbox {
-    padding: 64px 8px 48px;
+  .modale {
+    padding: 0;
   }
+
+  .modale-contenu {
+    max-width: none;
+    height: 100%;
+    max-height: 100vh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .modale-galerie { border-radius: 0; }
+  .modale-image { max-height: 50vh; }
+  .modale-statut { margin: 18px 18px 0; }
+
+  .modale-contenu h3,
+  .modale-contenu p {
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+
+  .lightbox { padding: 64px 8px 48px; }
 
   .lightbox-btn {
     width: 40px;
@@ -956,7 +1284,8 @@ a {
   .lightbox-suiv { right: 6px; }
 }
 
-/* ---------- 18. Section Contact ---------- */
+
+/* ---------- 11. Contact ---------- */
 .contact-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -969,8 +1298,8 @@ a {
   gap: 16px;
   padding: 20px;
   background: var(--blanc);
-  border: 1px solid var(--bleu-clair);   /* la section est sur fond blanc : le contour fait ressortir la carte */
-  border-radius: 12px;
+  border: 1px solid var(--bleu-clair);
+  border-radius: 16px;
   box-shadow: 0 4px 16px rgba(15, 22, 80, 0.08);
   transition: transform 0.2s, box-shadow 0.2s;
 }
@@ -986,21 +1315,21 @@ a.contact-card:focus-visible {
   flex: 0 0 44px;
   width: 44px;
   height: 44px;
-  background-color: var(--bleu);   /* couleur de l'icône */
+  background-color: var(--bleu);
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
   -webkit-mask-size: contain;
   mask-size: contain;
-  -webkit-mask-image: var(--icone);   /* la forme vient de la variable --icone, définie plus bas */
+  -webkit-mask-image: var(--icone);
   mask-image: var(--icone);
 }
 
 .contact-texte {
   display: flex;
   flex-direction: column;
-  min-width: 0;                    /* permet au texte long de passer à la ligne */
+  min-width: 0;
 }
 
 .contact-label {
@@ -1013,8 +1342,8 @@ a.contact-card:focus-visible {
 
 .contact-valeur {
   font-weight: 600;
-  overflow-wrap: anywhere;         /* une longue adresse email ou un lien ne déborde pas */
-  white-space: pre-line;           /* respecte les retours à la ligne des horaires */
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .contact-icone[data-icone="whatsapp"] {
@@ -1037,17 +1366,18 @@ a.contact-card:focus-visible {
   --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
 }
 
-/* ---------- 19. Formulaire de devis ---------- */
+
+/* ---------- 12. Formulaire de devis ---------- */
 .devis-form {
   margin-top: 40px;
   padding: 28px;
-  background: var(--blanc);
-  border: 1px solid var(--bleu-clair);
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(15, 22, 80, 0.08);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 18px;
+  background: var(--blanc);
+  border: 1px solid var(--bleu-clair);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(15, 22, 80, 0.08);
 }
 
 .devis-titre {
@@ -1114,72 +1444,24 @@ a.contact-card:focus-visible {
     padding: 20px;
   }
 
-  /* le bouton d'en-tête est caché sur petit écran : celui du formulaire doit rester visible */
   .devis-envoyer {
     display: block;
     width: 100%;
   }
 }
 
-/* ---------- 20. À propos : carte logo, points forts, villes ---------- */
-.about-bloc .about-text + .about-text {
-  margin-top: 16px;
-}
 
-.about-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  min-height: 260px;
-  padding: 32px 24px;
-  text-align: center;
-  color: var(--blanc);
-  border-radius: 12px;
-  background: linear-gradient(160deg, var(--bleu-fonce) 0%, var(--bleu) 60%, #5560C4 100%);
-  box-shadow: 0 10px 24px rgba(15, 22, 80, 0.2);
-}
-
-.about-logo {
-  width: 70%;
-  max-width: 240px;
-  height: auto;
-  filter: grayscale(1) invert(1);
-  mix-blend-mode: screen;
-}
-.about-slogan {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
-
-.about-points-row {
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: 40px;
-}
-
-.about-villes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 14px;
-}
-
-@media (max-width: 768px) {
-  .about-points-row {
-    grid-template-columns: 1fr;
-    margin-top: 24px;
-  }
-}
-/* ---------- 21. Animation de fond du pied de page (canvas créé par js/fond-footer.js) ---------- */
+/* ---------- 13. Pied de page ---------- */
 .footer {
   position: relative;
   overflow: hidden;
+  padding: 40px 0;
+  text-align: center;
+  color: var(--blanc);
+  background: var(--bleu-fonce);
 }
 
+/* Animation de fond (canvas créé par js/fond-footer.js) */
 .footer-canvas {
   position: absolute;
   top: 0;
@@ -1187,10 +1469,184 @@ a.contact-card:focus-visible {
   width: 100%;
   height: 100%;
   z-index: 0;
-  pointer-events: none;   /* le lien « Espace admin » reste cliquable */
+  pointer-events: none;
 }
 
 .footer .container {
   position: relative;
   z-index: 1;
+}
+
+.footer-name {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.footer-slogan {
+  margin: 4px 0 16px;
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.footer-copy {
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.footer-admin {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 8px 6px;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.footer-admin:hover,
+.footer-admin:focus-visible {
+  opacity: 1;
+}
+
+
+/* ---------- 14. Apparition au scroll (js/effets.js) + animations réduites ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  transition-delay: var(--delay, 0s);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Si la personne a demandé moins d'animations : rien ne bouge */
+@media (prefers-reduced-motion: reduce) {
+  .hero-contenu > *,
+  .hero-badge-point,
+  .hero-scroll span,
+  .projet-card {
+    animation: none;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .header,
+  .logo-img,
+  .burger span,
+  .projet-img,
+  .projet-voile span {
+    transition: none;
+  }
+}
+html { scroll-behavior: smooth; }
+
+.footer {
+  --f-navy: #141b5e;
+  --f-navy-2: #1f2a8f;
+  --f-accent: #38bdf8;
+  --f-text: #c7cdf0;
+  --f-white: #ffffff;
+  --f-green: #16a34a;
+
+  position: relative;
+  background: linear-gradient(135deg, var(--f-navy) 0%, var(--f-navy-2) 100%);
+  color: var(--f-text);
+  font-family: 'Montserrat', sans-serif;
+  padding-top: 64px;
+  overflow: hidden;
+}
+
+/* Fine ligne d'accent en haut */
+.footer::before {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--f-accent), transparent 70%);
+}
+
+.footer .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 0.8fr 1.2fr;
+  gap: 48px;
+}
+
+/* Marque */
+.footer-logo {
+  display: inline-block;
+  background: var(--f-white);
+  padding: 10px 16px;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  margin-bottom: 18px;
+}
+.footer-logo img { height: 44px; width: auto; display: block; }
+
+.footer-slogan { margin: 0 0 8px; font-weight: 700; font-size: 1.05rem; color: var(--f-white); }
+.footer-desc { margin: 0 0 22px; font-size: .92rem; line-height: 1.7; max-width: 320px; }
+
+.footer-wa {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--f-green); color: var(--f-white);
+  padding: 12px 22px; border-radius: 12px;
+  font-weight: 600; font-size: .92rem; text-decoration: none;
+  box-shadow: 0 6px 18px rgba(22, 163, 74, .35);
+  transition: transform .2s, box-shadow .2s;
+}
+.footer-wa:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(22, 163, 74, .45); }
+.footer-wa i { font-size: 1.15rem; }
+
+/* Colonnes */
+.footer-col h4 {
+  margin: 0 0 22px; font-size: .8rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--f-accent);
+}
+.footer-col > a {
+  display: block; margin-bottom: 12px;
+  color: var(--f-text); text-decoration: none; font-size: .95rem;
+  transition: color .2s, transform .2s;
+}
+.footer-col > a:hover { color: var(--f-white); transform: translateX(5px); }
+
+/* Contact */
+.footer-contact { list-style: none; margin: 0; padding: 0; }
+.footer-contact li { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: .93rem; }
+.footer-contact a { color: var(--f-text); text-decoration: none; transition: color .2s; }
+.footer-contact a:hover { color: var(--f-white); }
+.footer-contact .ico {
+  width: 38px; height: 38px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(56, 189, 248, .14); color: var(--f-accent);
+  border-radius: 10px; font-size: .9rem;
+}
+
+/* Barre du bas */
+.footer-bottom { margin-top: 48px; border-top: 1px solid rgba(255, 255, 255, .12); }
+.footer-bottom-inner {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 22px; padding-bottom: 22px; font-size: .85rem;
+}
+.footer-copy { margin: 0; }
+.footer-admin { color: var(--f-text); opacity: .65; text-decoration: none; transition: .2s; }
+.footer-admin:hover { opacity: 1; color: var(--f-accent); }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+  .footer-bottom-inner { flex-direction: column; gap: 8px; text-align: center; }
 }

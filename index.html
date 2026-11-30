@@ -13,6 +13,7 @@
 
   <!-- Le style de Steeve -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
 
@@ -45,16 +46,26 @@
   </header>
 
   <main>
-    <section id="accueil" class="section hero">
-      <div class="container">
-        <h1>HD TECHNOLOGIE</h1>
-        <p class="slogan">Connectons le monde autrement</p>
-        <p class="hero-text" data-i18n="hero.texte">Réseau, sécurité, domotique, énergie renouvelable : à Bohicon et Cotonou.</p>
-        <div class="hero-buttons">
-          <a href="#contact" class="btn" data-i18n="hero.devis">Demander un devis</a>
-          <a href="tel:+2290166227171" class="btn btn-outline" data-i18n="hero.appeler" data-lien-appel>Nous appeler</a>
+        <section id="accueil" class="section hero">
+
+      <div class="container hero-grid">
+        <div class="hero-contenu">
+          <span class="hero-badge"><span class="hero-badge-point"></span>Bohicon · Cotonou</span>
+          <p class="hero-nom">HD TECHNOLOGIE</p>
+          <h1 class="slogan">Connectons le monde autrement</h1>
+          <p class="hero-text" data-i18n="hero.texte">Réseau, sécurité, domotique, énergie renouvelable : à Bohicon et Cotonou.</p>
+
+          <div class="hero-buttons">
+            <a href="#contact" class="btn" data-i18n="hero.devis">Demander un devis</a>
+            <a href="tel:+2290166227171" class="btn btn-outline" data-i18n="hero.appeler" data-lien-appel>Nous appeler</a>
+            <a href="https://wa.me/2290166227171" class="btn btn-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+
+          
         </div>
       </div>
+
+      <a href="#services" class="hero-scroll" aria-label="Défiler vers la suite"><span></span></a>
     </section>
 
     <section id="services" class="section">
@@ -64,15 +75,13 @@
       </div>
     </section>
 
-    <section id="realisations" class="section">
+        <section id="realisations" class="section">
       <div class="container">
         <h2 class="section-title" data-i18n="titre.realisations">Nos réalisations</h2>
-        <div class="carousel">
-          <button type="button" class="carousel-btn carousel-prev" aria-label="Précédent">&#10094;</button>
-          <div class="carousel-viewport">
-            <div class="realisations-grid" id="realisations-grid"></div>
-          </div>
-          <button type="button" class="carousel-btn carousel-next" aria-label="Suivant">&#10095;</button>
+        <div id="realisations-filtres" class="realisations-filtres" role="group" hidden></div>
+        <div id="realisations-grid" class="projets-grid"></div>
+        <div class="projets-plus">
+          <button type="button" id="realisations-plus" class="btn btn-outline" hidden></button>
         </div>
       </div>
     </section>
@@ -201,14 +210,58 @@
   </main>
 
   <footer class="footer">
-    <div class="container">
-      <p class="footer-name">HD TECHNOLOGIE</p>
+  <div class="container footer-grid">
+
+    <!-- Marque -->
+    <div class="footer-brand">
+      <a href="#accueil" class="footer-logo">
+        <img src="images/logo.png" alt="HD TECHNOLOGIE">
+      </a>
       <p class="footer-slogan">Connectons le monde autrement</p>
+      <p class="footer-desc">Réseau, sécurité, domotique et énergie renouvelable à Bohicon et Cotonou.</p>
+      <a href="https://wa.me/+229 0166227171" class="footer-wa" target="_blank" rel="noopener">
+        <i class="fa-brands fa-whatsapp"></i> Discuter sur WhatsApp
+      </a>
+    </div>
+
+    <!-- Navigation -->
+    <div class="footer-col">
+      <h4>Navigation</h4>
+      <a href="#accueil">Accueil</a>
+      <a href="#services">Services</a>
+      <a href="#realisations">Réalisations</a>
+      <a href="#apropos">À propos</a>
+      <a href="#contact">Contact</a>
+    </div>
+
+    <!-- Contact -->
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul class="footer-contact">
+        <li>
+          <span class="ico"><i class="fa-solid fa-phone"></i></span>
+          <a href="tel:+229 01 66 22 71 71">+229 01 66 22 71 71</a>
+        </li>
+        <li>
+          <span class="ico"><i class="fa-solid fa-envelope"></i></span>
+          <a href="mailto:contact@hdtechnologie.com">hdtechnologiebenin@gmail.com</a>
+        </li>
+        <li>
+          <span class="ico"><i class="fa-solid fa-location-dot"></i></span>
+          <span>Bohicon · Cotonou, Bénin</span>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
       <p class="footer-copy" data-i18n="footer.copy">© 2026 HD TECHNOLOGIE. Tous droits réservés.</p>
       <a href="admin.html" class="footer-admin">Espace admin</a>
     </div>
-  </footer>
-
+  </div>
+</footer>
   <!-- Modale d'une réalisation (remplie par modale.js) -->
   <div id="modale" class="modale" role="dialog" aria-modal="true" aria-labelledby="modale-titre" hidden>
     <div class="modale-fond"></div>
@@ -228,7 +281,6 @@
   <script src="js/reglages.js" defer></script>
   <script src="js/services.js" defer></script>
   <script src="js/realisations.js" defer></script>
-  <script src="js/carrousel.js" defer></script>
   <script src="js/modale.js" defer></script>
   <script src="js/langue.js" defer></script>
   <script src="js/devis.js" defer></script>
@@ -236,5 +288,6 @@
   <script src="js/menu.js" defer></script>
   <script src="js/fond.js" defer></script>
   <script src="js/fond-footer.js" defer></script>
+    <script src="js/effets.js" defer></script>
 </body>
 </html>

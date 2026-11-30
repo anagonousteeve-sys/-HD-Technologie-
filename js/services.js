@@ -10,9 +10,13 @@ function afficherServices(services, langue) {
     const carte = document.createElement("article");
     carte.className = "service-card";
 
+    const pastille = document.createElement("div");
+    pastille.className = "service-icon-wrap";
+
     const icone = document.createElement("div");
     icone.className = "service-icon";
     icone.setAttribute("data-icone", s.icone || "");
+    pastille.appendChild(icone);
 
     const titre = document.createElement("h3");
     titre.className = "service-title";
@@ -22,7 +26,7 @@ function afficherServices(services, langue) {
     texte.className = "service-text";
     texte.textContent = s["description_" + langue] || s.description_fr || "";
 
-    carte.append(icone, titre, texte);
+    carte.append(pastille, titre, texte);
     zone.appendChild(carte);
   });
 }
