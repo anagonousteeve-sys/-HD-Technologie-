@@ -15,6 +15,9 @@ async function afficherEtat() {
     chargerStats();
     chargerListe();
     remplirReglages();
+    if (typeof chargerListeProduits === "function") chargerListeProduits();
+    if (typeof chargerListeFormations === "function") chargerListeFormations();
+    if (typeof chargerListeServices === "function") chargerListeServices();
   }
 }
 

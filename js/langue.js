@@ -12,6 +12,11 @@ const dictionnaire = {
     "menu.realisations": "Réalisations",
     "menu.apropos": "À propos",
     "menu.contact": "Contact",
+    "menu.produits": "Produits",
+    "menu.formations": "Formations",
+    "titre.produits": "Nos produits",
+    "titre.formations": "Nos formations & stages",
+    "formations.intro": "Apprenez avec des professionnels du réseau, de la sécurité et de l'énergie.",
     "hero.texte": "Réseau, sécurité, domotique, énergie renouvelable : à Bohicon et Cotonou.",
     "hero.devis": "Demander un devis",
     "hero.appeler": "Nous appeler",
@@ -52,6 +57,11 @@ const dictionnaire = {
     "menu.realisations": "Projects",
     "menu.apropos": "About",
     "menu.contact": "Contact",
+    "menu.produits": "Products",
+    "menu.formations": "Training",
+    "titre.produits": "Our products",
+    "titre.formations": "Our training courses & internships",
+    "formations.intro": "Learn from professionals in networking, security and energy.",
     "hero.texte": "Networks, security, home automation, renewable energy: in Bohicon and Cotonou.",
     "hero.devis": "Request a quote",
     "hero.appeler": "Call us",
@@ -114,6 +124,8 @@ function appliquerTextes() {
 async function redessiner() {
   afficherServices(await chargerServices(), langue);
   afficherRealisations(await chargerRealisations(), langue);
+  afficherProduits(await chargerProduits(), langue);
+  afficherFormations(await chargerFormations(), langue);
   appliquerReglages();
 }
 
