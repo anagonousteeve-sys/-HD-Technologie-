@@ -964,6 +964,13 @@ a {
   overflow: hidden;
 }
 
+.produit-prix {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
 .projet-fleche {
   position: absolute;
   right: 16px;
@@ -1170,6 +1177,28 @@ a {
   white-space: pre-line;            /* respecte les retours à la ligne */
 }
 
+/* Prix et bouton WhatsApp d'un produit */
+.modale-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 22px 28px 0;
+}
+
+.modale-prix {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--bleu);
+}
+
+/* Remplace la règle qui cache .btn-whatsapp sur très petit écran */
+.modale-action .btn-whatsapp {
+  display: inline-flex;
+  padding: 12px 22px;
+  font-size: 1rem;
+}
+
 /* Visionneuse plein écran */
 .lightbox {
   position: fixed;
@@ -1265,6 +1294,7 @@ a {
   .modale-galerie { border-radius: 0; }
   .modale-image { max-height: 50vh; }
   .modale-statut { margin: 18px 18px 0; }
+  .modale-action { margin: 18px 18px 0; }
 
   .modale-contenu h3,
   .modale-contenu p {
@@ -1649,4 +1679,292 @@ html { scroll-behavior: smooth; }
 @media (max-width: 560px) {
   .footer-grid { grid-template-columns: 1fr; gap: 32px; }
   .footer-bottom-inner { flex-direction: column; gap: 8px; text-align: center; }
+}
+
+/* ---------- 15. Formations ---------- */
+.formations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.formation-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.formation-card::before { z-index: 2; }   /* le trait de survol reste visible au-dessus de l'image */
+
+/* Zone d'image en haut de la carte */
+.formation-visuel {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin: -32px -26px 20px;        /* l'image va jusqu'aux bords de la carte */
+  overflow: hidden;
+  background: var(--bleu-clair);
+}
+
+.formation-visuel img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.formation-card:hover .formation-visuel img {
+  transform: scale(1.06);
+}
+
+/* Image par défaut : dégradé bleu + icône */
+.formation-visuel.sans-image {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu) 60%, #5560C4);
+}
+
+.formation-visuel.sans-image i {
+  font-size: 3rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Badge de niveau, posé sur l'image */
+.formation-niveau {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--blanc);
+  background: var(--bleu);
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.formation-niveau[data-niveau="debutant"]      { background: #1E7A45; }
+.formation-niveau[data-niveau="intermediaire"] { background: #C2570C; }
+.formation-niveau[data-niveau="avance"]        { background: var(--bleu-fonce); }
+
+.formation-card .service-title { margin-top: 0; }
+.formation-card .service-text { flex: 1; }
+
+.formation-infos {
+  list-style: none;
+  margin: 18px 0 22px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  font-size: 0.92rem;
+}
+
+.formation-infos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.formation-infos i {
+  width: 18px;
+  text-align: center;
+  color: var(--bleu);
+}
+
+.formation-card .btn-whatsapp {
+  display: inline-flex;       /* reste visible sur très petit écran */
+  align-self: flex-start;
+  padding: 12px 22px;
+  font-size: 0.95rem;
+}
+
+/* ---------- 16. Services cliquables : vignette vidéo et fenêtre ---------- */
+.service-card.cliquable {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.service-card.cliquable .service-text { flex: 1; }
+
+.service-card:focus-visible {
+  outline: 3px solid rgba(56, 189, 248, 0.7);
+  outline-offset: 3px;
+}
+
+.service-plus {
+  margin-top: 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--bleu);
+}
+
+/* Petit rond ▶ : indique qu'une vidéo existe (reste visible sur téléphone) */
+.service-card.avec-video::after {
+  content: "\25B6\FE0E";
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding-left: 2px;
+  font-size: 0.7rem;
+  color: var(--bleu);
+  background: var(--bleu-clair);
+  border-radius: 50%;
+  transition: opacity 0.2s;
+}
+
+.service-card.avec-video:hover::after,
+.service-card.avec-video:focus-visible::after {
+  opacity: 0;
+}
+
+/* Vignette vidéo au survol (en haut à droite de la carte) */
+.service-apercu {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 112px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bleu-fonce);
+  box-shadow: 0 6px 16px rgba(15, 22, 80, 0.28);
+  opacity: 0;
+  transform: scale(0.85);
+  transform-origin: top right;
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+}
+
+.service-card:hover .service-apercu,
+.service-card:focus-visible .service-apercu {
+  opacity: 1;
+  transform: none;
+}
+
+.service-apercu video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (hover: none) {
+  .service-apercu { display: none; }
+}
+
+/* Fenêtre d'un service : vidéo à gauche, texte à droite */
+.ms-contenu {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  width: 100%;
+  max-width: 980px;
+  max-height: 92vh;
+  overflow: hidden;
+  background: var(--blanc);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.ms-video {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  background: var(--bleu-fonce);
+}
+
+.ms-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 92vh;
+  object-fit: contain;
+}
+
+.ms-texte {
+  max-height: 92vh;
+  padding: 36px 32px;
+  overflow-y: auto;
+}
+
+.ms-texte h3 {
+  margin: 20px 0 12px;
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  color: var(--bleu);
+}
+
+.ms-description {
+  margin: 0 0 24px;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  white-space: pre-line;           /* respecte les retours à la ligne */
+}
+
+/* Sans vidéo : une seule colonne, plus étroite */
+.ms-contenu.sans-video {
+  grid-template-columns: 1fr;
+  max-width: 560px;
+}
+
+.ms-contenu.sans-video .ms-video { display: none; }
+
+.ms-fermer {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--blanc);
+  background: rgba(15, 22, 80, 0.85);
+  border: 2px solid var(--blanc);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.ms-fermer:hover { background: var(--bleu); }
+
+.ms-fermer:focus-visible {
+  outline: 3px solid #9AA4FF;
+  outline-offset: 2px;
+}
+
+/* Téléphone : la fenêtre prend tout l'écran, la vidéo passe au-dessus du texte */
+@media (max-width: 760px) {
+  .modale-service { padding: 0; }
+
+  .ms-contenu,
+  .ms-contenu.sans-video {
+    grid-template-columns: 1fr;
+    align-content: start;
+    max-width: none;
+    height: 100%;
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    border-radius: 0;
+  }
+
+  .ms-video { min-height: 0; }
+  .ms-video video { max-height: 40vh; }
+
+  .ms-texte {
+    max-height: none;
+    padding: 24px 18px 32px;
+    overflow: visible;
+  }
 }

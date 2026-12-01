@@ -236,7 +236,7 @@
     }
     #liste-realisations button:last-child { background: #fee2e2; color: var(--a-red); }
     /* ----- Modification d'une réalisation : galerie ----- */
-#galerie-edition {
+#galerie-edition, #prod-galerie {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 12px;
@@ -270,6 +270,25 @@
 .photo-btn.danger:hover { background: #fecaca; }
 #btn-annuler-edition { margin-top: 8px; }
 
+    /* ----- Listes produits et formations ----- */
+    :is(#liste-produits, #liste-formations, #liste-services) { display: grid; gap: 12px; }
+    :is(#liste-produits, #liste-formations, #liste-services) > * {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      padding: 14px 16px;
+      background: #f8f9fe;
+      border: 1px solid var(--a-line);
+      border-radius: 14px;
+      transition: box-shadow .2s;
+    }
+    :is(#liste-produits, #liste-formations, #liste-services) > *:hover { box-shadow: 0 6px 18px rgba(20, 27, 94, .08); }
+    :is(#liste-produits, #liste-formations, #liste-services) button {
+      margin: 0; padding: 8px 14px;
+      font: inherit; font-size: .8rem; font-weight: 600;
+      border: 0; border-radius: 9px; cursor: pointer;
+      background: var(--a-navy); color: #fff;
+    }
+    :is(#liste-produits, #liste-formations, #liste-services) button:last-child { background: #fee2e2; color: var(--a-red); }
+
     /* ----- Responsive ----- */
     @media (max-width: 640px) {
       .admin-page main.container { padding: 22px 14px 60px; }
@@ -279,6 +298,81 @@
       #form-connexion { padding: 22px 20px 26px; }
       #connexion h1 { padding: 24px 20px; }
     }
+
+        /* ----- Aperçu d'image (formations) ----- */
+    .apercu-image {
+      display: flex; align-items: center; gap: 14px;
+      padding: 10px;
+      background: #f8f9fe;
+      border: 1px solid var(--a-line);
+      border-radius: 14px;
+    }
+    .apercu-image img { width: 120px; height: 68px; object-fit: cover; border-radius: 10px; }
+    .apercu-image .photo-btn { margin-left: auto; }
+
+    /* ----- Couleur de chaque onglet ----- */
+    .admin-page [data-onglet="stats"],        .admin-page [data-cle="stats"]        { --couleur: #1f2a8f; }
+    .admin-page [data-onglet="realisations"], .admin-page [data-cle="realisations"] { --couleur: #0284c7; }
+    .admin-page [data-onglet="produits"],     .admin-page [data-cle="produits"]     { --couleur: #16a34a; }
+    .admin-page [data-onglet="formations"],   .admin-page [data-cle="formations"]   { --couleur: #ea580c; }
+    .admin-page [data-onglet="services"],     .admin-page [data-cle="services"]     { --couleur: #7c3aed; }
+    .admin-page [data-onglet="reglages"],     .admin-page [data-cle="reglages"]     { --couleur: #0f766e; }
+    .admin-page [data-onglet="apropos"],      .admin-page [data-cle="apropos"]      { --couleur: #be185d; }
+    .admin-page [data-onglet="securite"],     .admin-page [data-cle="securite"]     { --couleur: #dc2626; }
+
+    /* ----- Barre d'onglets ----- */
+    .admin-onglets {
+      position: sticky; top: var(--header-h); z-index: 40;
+      display: flex; gap: 8px;
+      margin: -12px 0 0; padding: 12px 0;
+      overflow-x: auto;
+      background: var(--a-bg);
+      scrollbar-width: thin;
+    }
+    .admin-onglets button {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      font: inherit; font-size: .85rem; font-weight: 700;
+      color: var(--couleur);
+      background: #fff;
+      border: 2px solid var(--a-line);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+    .admin-onglets button:hover { border-color: var(--couleur); }
+    .admin-onglets button.actif {
+      color: #fff; background: var(--couleur); border-color: var(--couleur);
+      box-shadow: 0 6px 16px rgba(20, 27, 94, .18);
+    }
+
+    /* ----- Cartes : bande de couleur, formulaire teinté, pastille ----- */
+    .admin-page section[data-onglet] { border-top: 5px solid var(--couleur); }
+    .admin-page section[data-onglet] h2 { color: var(--couleur); }
+    .admin-page section[data-onglet] h2::before { background: var(--couleur); }
+
+    .admin-page section[data-onglet]:has(form) {
+      background: #f7f9ff;                                          /* repli si color-mix n'existe pas */
+      background: color-mix(in srgb, var(--couleur) 6%, #fff);
+    }
+
+    .admin-page section[data-onglet]:has(form) > h2::after,
+    .admin-page section[data-onglet]:has([id^="liste-"]) > h2::after {
+      margin-left: 12px; padding: 3px 10px;
+      font-size: .65rem; font-weight: 700; letter-spacing: 1px;
+      color: #fff; background: var(--couleur);
+      border-radius: 999px; vertical-align: middle;
+    }
+    .admin-page section[data-onglet]:has(form) > h2::after { content: "FORMULAIRE"; }
+    .admin-page section[data-onglet]:has([id^="liste-"]) > h2::after { content: "LISTE"; }
+
+    /* ----- Lignes des listes ----- */
+    #tableau [id^="liste-"] > * { border-left: 5px solid var(--couleur, var(--a-navy-2)); background: #fff; }
+    #tableau [id^="liste-"] .admin-ligne > span:first-child { flex: 1; min-width: 180px; font-weight: 700; }
+    #tableau [id^="liste-"] .admin-ligne.masque { opacity: .6; border-style: dashed; background: #f1f3fa; }
+
+    .apercu-image video { width: 200px; max-height: 120px; border-radius: 10px; background: #000; }
+    #liste-services button:disabled { opacity: .35; cursor: default; }
 
   </style>
 </head>
@@ -367,6 +461,147 @@
         <div id="liste-realisations"></div>
       </section>
 
+
+      <!-- ===== SERVICES ===== -->
+      <section class="admin-carte" id="section-service">
+        <h2 id="titre-service">Publier un service</h2>
+        <form id="form-service">
+          <label for="sv-icone">Icône</label>
+          <select id="sv-icone">
+            <option value="reseau">Réseau</option>
+            <option value="camera">Caméra / vidéosurveillance</option>
+            <option value="securite">Sécurité</option>
+            <option value="domotique">Domotique</option>
+            <option value="energie">Énergie</option>
+            <option value="code">Code / développement</option>
+            <option value="">Aucune (simple cercle)</option>
+          </select>
+
+          <label for="sv-titre-fr">Titre (français, obligatoire)</label>
+          <input type="text" id="sv-titre-fr" required maxlength="80">
+          <label for="sv-desc-fr">Description courte (affichée sur la carte)</label>
+          <textarea id="sv-desc-fr" rows="3" maxlength="300"></textarea>
+          <label for="sv-details-fr">Description détaillée (affichée dans la fenêtre, facultative)</label>
+          <textarea id="sv-details-fr" rows="6" maxlength="3000"></textarea>
+
+          <label for="sv-video">Vidéo (facultative : MP4 ou WebM, 30 Mo maximum, idéalement moins de 8 Mo)</label>
+          <input type="file" id="sv-video" accept="video/mp4,video/webm">
+          <div id="sv-apercu" class="apercu-image" hidden>
+            <video id="sv-apercu-video" muted controls playsinline preload="metadata"></video>
+            <button type="button" class="photo-btn danger" id="sv-retirer-video">Retirer la vidéo</button>
+          </div>
+          <p id="sv-info"></p>
+
+          <p>Anglais (facultatif : sans anglais, le site affiche le français)</p>
+          <label for="sv-titre-en">Title (English)</label>
+          <input type="text" id="sv-titre-en" maxlength="80">
+          <label for="sv-desc-en">Short description (English)</label>
+          <textarea id="sv-desc-en" rows="3" maxlength="300"></textarea>
+          <label for="sv-details-en">Detailed description (English)</label>
+          <textarea id="sv-details-en" rows="6" maxlength="3000"></textarea>
+
+          <button type="submit" class="btn" id="btn-service">Publier</button>
+          <button type="button" class="btn btn-outline" id="btn-annuler-service" hidden>Annuler la modification</button>
+          <p id="msg-service" class="admin-message"></p>
+        </form>
+      </section>
+
+      <section class="admin-carte">
+        <h2>Services publiés</h2>
+        <p>Les flèches ↑ ↓ changent l'ordre d'affichage sur le site.</p>
+        <div id="liste-services"></div>
+      </section>
+
+            <!-- ===== PRODUITS ===== -->
+      <section class="admin-carte" id="section-produit">
+        <h2 id="titre-produit">Publier un produit</h2>
+        <form id="form-produit">
+          <label for="prod-photo" id="label-prod-photo">Photos (la première choisie sera la couverture, 10 maximum)</label>
+          <input type="file" id="prod-photo" accept="image/*" multiple required>
+          <div id="prod-galerie" hidden></div>
+
+          <label for="prod-categorie-fr">Catégorie (français)</label>
+          <input type="text" id="prod-categorie-fr" list="liste-categories" maxlength="60" placeholder="ex : Caméras">
+          <datalist id="liste-categories"></datalist>
+          <label for="prod-categorie-en">Category (English)</label>
+          <input type="text" id="prod-categorie-en" maxlength="60" placeholder="e.g. Cameras">
+
+          <label for="prod-prix">Prix (laisser vide pour afficher « Sur devis »)</label>
+          <input type="text" id="prod-prix" maxlength="40" placeholder="ex : 45 000 FCFA">
+
+          <label for="prod-titre-fr">Nom du produit (français, obligatoire)</label>
+          <input type="text" id="prod-titre-fr" required maxlength="120">
+          <label for="prod-desc-fr">Description (français)</label>
+          <textarea id="prod-desc-fr" rows="4" maxlength="1000"></textarea>
+
+          <p>Anglais (facultatif : il faut remplir le nom ET la description, sinon le site affiche le français)</p>
+          <label for="prod-titre-en">Product name (English)</label>
+          <input type="text" id="prod-titre-en" maxlength="120">
+          <label for="prod-desc-en">Description (English)</label>
+          <textarea id="prod-desc-en" rows="4" maxlength="1000"></textarea>
+
+          <button type="submit" class="btn" id="btn-produit">Publier</button>
+          <button type="button" class="btn btn-outline" id="btn-annuler-produit" hidden>Annuler la modification</button>
+          <p id="msg-produit" class="admin-message"></p>
+        </form>
+      </section>
+
+      <section class="admin-carte">
+        <h2>Produits publiés</h2>
+        <div id="liste-produits"></div>
+      </section>
+
+      <!-- ===== FORMATIONS ===== -->
+      <section class="admin-carte" id="section-formation">
+        <h2 id="titre-formation">Publier une formation</h2>
+        <form id="form-formation">
+            <label for="fo-image">Image (facultatif : sans image, le site affiche une image par défaut)</label>
+          <input type="file" id="fo-image" accept="image/*">
+          <div id="fo-apercu" class="apercu-image" hidden>
+            <img id="fo-apercu-img" alt="Aperçu de l'image">
+            <button type="button" class="photo-btn danger" id="fo-retirer-image">Retirer l'image</button>
+          </div>
+          <label for="fo-titre-fr">Titre (français, obligatoire)</label>
+          <input type="text" id="fo-titre-fr" required maxlength="120">
+          <label for="fo-desc-fr">Description (français)</label>
+          <textarea id="fo-desc-fr" rows="4" maxlength="1000"></textarea>
+
+          <label for="fo-niveau">Niveau</label>
+          <select id="fo-niveau">
+            <option value="">Non précisé</option>
+            <option value="debutant">Débutant</option>
+            <option value="intermediaire">Intermédiaire</option>
+            <option value="avance">Avancé</option>
+          </select>
+
+          <label for="fo-duree-fr">Durée (français, ex : 2 semaines)</label>
+          <input type="text" id="fo-duree-fr" maxlength="60">
+          <label for="fo-duree-en">Duration (English, e.g. 2 weeks)</label>
+          <input type="text" id="fo-duree-en" maxlength="60">
+
+          <label for="fo-lieu">Lieu (ex : Bohicon, Cotonou, En ligne)</label>
+          <input type="text" id="fo-lieu" maxlength="60">
+          <label for="fo-prix">Prix (laisser vide pour afficher « Sur demande »)</label>
+          <input type="text" id="fo-prix" maxlength="40" placeholder="ex : 50 000 FCFA">
+
+          <p>Anglais (facultatif : il faut remplir le titre ET la description, sinon le site affiche le français)</p>
+          <label for="fo-titre-en">Title (English)</label>
+          <input type="text" id="fo-titre-en" maxlength="120">
+          <label for="fo-desc-en">Description (English)</label>
+          <textarea id="fo-desc-en" rows="4" maxlength="1000"></textarea>
+
+          <button type="submit" class="btn" id="btn-formation">Publier</button>
+          <button type="button" class="btn btn-outline" id="btn-annuler-formation" hidden>Annuler la modification</button>
+          <p id="msg-formation" class="admin-message"></p>
+        </form>
+      </section>
+
+      <section class="admin-carte">
+        <h2>Formations publiées</h2>
+        <div id="liste-formations"></div>
+      </section>
+
+
       <section class="admin-carte">
         <h2>Infos du site</h2>
         <form id="form-reglages">
@@ -430,5 +665,9 @@
   <script src="js/config.js" defer></script>
   <script src="js/data.js" defer></script>
   <script src="js/admin.js" defer></script>
+  <script src="js/admin-catalogue.js" defer></script>
+  <script src="js/admin-onglets.js" defer></script>
+  <script src="js/admin-services.js" defer></script>
+
 </body>
 </html>

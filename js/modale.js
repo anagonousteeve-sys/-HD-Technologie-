@@ -12,6 +12,11 @@
   const statut = modale.querySelector(".modale-statut");
   const titre = document.getElementById("modale-titre");
   const texte = document.getElementById("modale-texte");
+    // Zone « prix + bouton WhatsApp » (utilisée seulement pour les produits)
+  const zoneAction = document.createElement("div");
+  zoneAction.className = "modale-action";
+  zoneAction.hidden = true;
+  texte.insertAdjacentElement("afterend", zoneAction);
 
   const DELAI_AUTO = 4000;   // 4 secondes entre deux images
   const reduireAnimations = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -26,6 +31,10 @@
   const TEXTES = {
     fr: { fermer: "Fermer", prec: "Image précédente", suiv: "Image suivante", agrandir: "Agrandir l'image" },
     en: { fermer: "Close", prec: "Previous image", suiv: "Next image", agrandir: "Enlarge image" }
+  };
+  const TEXTES_PRODUIT = {
+    fr: { commander: "Commander sur WhatsApp", message: "Bonjour, je suis intéressé(e) par le produit : " },
+    en: { commander: "Order on WhatsApp", message: "Hello, I am interested in this product: " }
   };
   const tr = () => TEXTES[langueCourante] || TEXTES.fr;
 
@@ -192,21 +201,19 @@
 
   /* ---------- Ouvrir ---------- */
 
-  window.ouvrirRealisation = function (r, langue) {
-    langueCourante = langue || "fr";
-    const t = texteRealisation(r, langueCourante);   // défini dans realisations.js
 
-    images = (r.images && r.images.length) ? r.images : [r.image_url];
-    titreCourant = t.titre;
+
+  // Ouvre la modale avec une liste d'images, un titre et un texte (commun aux réalisations et aux produits)
+  function ouvrirModale(liste, titreTexte, descTexte) {
+    images = liste;
+    titreCourant = titreTexte;
     declencheur = document.activeElement;
 
     construireGalerie();
     afficherImage(0);
 
-    statut.textContent = libelleStatut(r.statut, langueCourante);
-    statut.setAttribute("data-statut", r.statut);
-    titre.textContent = t.titre;
-    texte.textContent = t.description;
+    titre.textContent = titreTexte;
+    texte.textContent = descTexte;
     btnFermer.setAttribute("aria-label", tr().fermer);
 
     contenu.scrollTop = 0;
@@ -214,7 +221,59 @@
     document.body.style.overflow = "hidden";   // bloque le défilement de la page derrière
     btnFermer.focus();
     demarrerAuto();
+  }
+
+  window.ouvrirRealisation = function (r, langue) {
+    langueCourante = langue || "fr";
+    const t = texteRealisation(r, langueCourante);   // défini dans realisations.js
+
+    zoneAction.hidden = true;
+    statut.hidden = false;
+    statut.textContent = libelleStatut(r.statut, langueCourante);
+    statut.setAttribute("data-statut", r.statut);
+
+    ouvrirModale((r.images && r.images.length) ? r.images : [r.image_url], t.titre, t.description);
   };
+
+  window.ouvrirProduit = function (p, langue) {
+    langueCourante = langue || "fr";
+    const t = texteProduit(p, langueCourante);       // défini dans produits.js
+    const tp = TEXTES_PRODUIT[langueCourante] || TEXTES_PRODUIT.fr;
+    const categorie = categorieProduit(p, langueCourante);
+
+    // La pastille sous la galerie affiche la catégorie
+    statut.textContent = categorie;
+    statut.removeAttribute("data-statut");
+    statut.hidden = !categorie;
+
+    // Prix + bouton WhatsApp (le bouton apparaît quand le numéro est connu)
+    zoneAction.innerHTML = "";
+    const prix = document.createElement("span");
+    prix.className = "modale-prix";
+    prix.textContent = prixProduit(p, langueCourante);
+
+    const lien = document.createElement("a");
+    lien.className = "btn btn-whatsapp modale-wa";
+    lien.target = "_blank";
+    lien.rel = "noopener";
+    lien.textContent = tp.commander;
+    lien.hidden = true;
+
+    zoneAction.append(prix, lien);
+    zoneAction.hidden = false;
+
+    numeroWhatsAppSite().then((num) => {
+      if (!num) return;
+      lien.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(tp.message + t.titre);
+      lien.hidden = false;
+    });
+
+    const images = (p.images && p.images.length) ? p.images : [p.image_url || "images/logo.png"];
+    ouvrirModale(images, t.titre, t.description);
+  };
+
+
+
 
   /* ---------- Fermer ---------- */
 
@@ -248,7 +307,7 @@
       afficherImage(index + 1);
     } else if (e.key === "Tab") {
       // Garde le focus à l'intérieur de la fenêtre active
-      const focusables = zone.querySelectorAll("button:not([hidden]), .modale-image");
+      const focusables = zone.querySelectorAll("button:not([hidden]), .modale-image, .modale-wa:not([hidden])");
       if (!focusables.length) return;
       const premier = focusables[0];
       const dernier = focusables[focusables.length - 1];

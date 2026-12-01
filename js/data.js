@@ -12,6 +12,8 @@ let langue = "fr";   // le bouton FR / EN la changera
 // B6 : données gardées en mémoire (pas de rechargement au changement de langue)
 let cacheServices = null;
 let cacheRealisations = null;
+let cacheProduits = null;
+let cacheFormations = null;
 
 async function chargerServices() {
   if (cacheServices) return cacheServices;
@@ -48,6 +50,42 @@ async function chargerRealisations() {
   return liste;
 }
 
+async function chargerProduits() {
+  if (cacheProduits) return cacheProduits;
+  const { data, error } = await db
+    .from("produits")
+    .select("*, produit_images(image_url, ordre)")
+    .eq("visible", true)
+    .order("ordre", { ascending: true })
+    .order("date_ajout", { ascending: false });
+  if (error) { console.error("Erreur produits :", error.message); return []; }
+
+  const liste = data.map((p) => {
+    const images = (p.produit_images || [])
+      .slice()
+      .sort((a, b) => a.ordre - b.ordre)
+      .map((i) => i.image_url);
+    delete p.produit_images;
+    p.images = images.length ? images : (p.image_url ? [p.image_url] : []);
+    return p;
+  });
+  cacheProduits = liste;
+  return liste;
+}
+
+async function chargerFormations() {
+  if (cacheFormations) return cacheFormations;
+  const { data, error } = await db
+    .from("formations")
+    .select("*")
+    .eq("visible", true)
+    .order("ordre", { ascending: true })
+    .order("date_ajout", { ascending: false });
+  if (error) { console.error("Erreur formations :", error.message); return []; }
+  cacheFormations = data;
+  return data;
+}
+
 // Les réglages ne sont pas mis en cache : l'admin les modifie
 async function chargerReglages() {
   const { data, error } = await db.from("reglages").select("*");
@@ -55,4 +93,18 @@ async function chargerReglages() {
   const reglages = {};
   data.forEach((r) => { reglages[r.cle] = r; });
   return reglages;   // exemple : reglages.whatsapp.valeur_fr
+}
+
+// Numéro WhatsApp du site (chiffres seulement), lu une seule fois dans les réglages
+let promesseNumeroWA = null;
+function numeroWhatsAppSite() {
+  if (!promesseNumeroWA) {
+    promesseNumeroWA = chargerReglages().then((reglages) => {
+      const brut = (reglages.whatsapp && reglages.whatsapp.valeur_fr) || "";
+      const num = brut.replace(/\D/g, "");
+      if (!num) promesseNumeroWA = null;   // échec ou vide : on réessaiera
+      return num;
+    });
+  }
+  return promesseNumeroWA;
 }
