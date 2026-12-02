@@ -5,16 +5,22 @@
   const tableau = document.getElementById("tableau");
   if (!tableau) return;
 
-  // Les onglets, dans l'ordre d'affichage
+  // Icônes simples (traits fins, même style que le site)
+  function icone(chemin) {
+    return '<svg class="onglet-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      chemin + '</svg>';
+  }
+
   const ONGLETS = [
-    { cle: "stats", label: "📊 Statistiques" },
-    { cle: "realisations", label: "🏗️ Réalisations" },
-    { cle: "produits", label: "📦 Produits" },
-    { cle: "formations", label: "🎓 Formations" },
-    { cle: "services", label: "🛠️ Services" },
-    { cle: "reglages", label: "⚙️ Infos du site" },
-    { cle: "apropos", label: "📝 À propos" },
-    { cle: "securite", label: "🔒 Sécurité" }
+    { cle: "stats", label: "Statistiques" },
+    { cle: "realisations", label: "Réalisations"},
+    { cle: "produits", label: "Produits"},
+    { cle: "formations", label: "Formations" },
+    { cle: "services", label: "Services"},
+    { cle: "reglages", label: "Infos du site"},
+    { cle: "apropos", label: "À propos"},
+    { cle: "securite", label: "Sécurité"}
   ];
 
   // Quelle section va dans quel onglet (début du titre → onglet)
