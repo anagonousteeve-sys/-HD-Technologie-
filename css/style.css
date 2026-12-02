@@ -1968,3 +1968,21 @@ html { scroll-behavior: smooth; }
     overflow: visible;
   }
 }
+
+/* ---------- Menu : 7 éléments sans retour à la ligne ---------- */
+.nav-list a {
+  white-space: nowrap;
+}
+
+/* Écrans moyens : on resserre le menu pour que tout tienne */
+@media (min-width: 961px) and (max-width: 1180px) {
+  .nav-list { gap: 0; }
+
+  .nav-list a {
+    padding: 8px 10px;
+    font-size: 0.84rem;
+  }
+
+  .lang-btn { padding: 6px 8px; font-size: 0.8rem; }
+  .logo-img { height: 56px; max-width: 200px; }
+}
