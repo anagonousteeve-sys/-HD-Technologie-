@@ -420,7 +420,7 @@ function commencerEditionFormation(f) {
   $("fo-desc-fr").value = f.description_fr || "";
   $("fo-titre-en").value = f.titre_en || "";
   $("fo-desc-en").value = f.description_en || "";
-  $("fo-niveau").value = f.niveau || "";
+  $("fo-categorie").value = f.categorie === "stage" ? "stage" : "formation";
   $("fo-duree-fr").value = f.duree_fr || "";
   $("fo-duree-en").value = f.duree_en || "";
   $("fo-lieu").value = f.lieu || "";
@@ -453,7 +453,7 @@ $("form-formation").addEventListener("submit", async (e) => {
     description_fr: $("fo-desc-fr").value.trim() || null,
     titre_en: anglaisComplet ? titreEn : null,
     description_en: anglaisComplet ? descEn : null,
-    niveau: $("fo-niveau").value || null,
+    categorie: $("fo-categorie").value,
     duree_fr: $("fo-duree-fr").value.trim() || null,
     duree_en: $("fo-duree-en").value.trim() || null,
     lieu: $("fo-lieu").value.trim() || null,
@@ -538,7 +538,9 @@ async function chargerListeFormations() {
     if (!f.visible) ligne.classList.add("masque");
 
     const titre = document.createElement("span");
-    titre.textContent = f.titre_fr + (f.visible ? "" : " (masquée)");
+    titre.textContent = f.titre_fr +
+      " [" + (f.categorie === "stage" ? "Stage" : "Formation") + "]" +
+      (f.visible ? "" : " (masquée)");
 
     ligne.append(
       titre,

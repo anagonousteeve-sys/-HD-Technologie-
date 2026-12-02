@@ -1744,9 +1744,15 @@ html { scroll-behavior: smooth; }
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
-.formation-niveau[data-niveau="debutant"]      { background: #1E7A45; }
-.formation-niveau[data-niveau="intermediaire"] { background: #C2570C; }
-.formation-niveau[data-niveau="avance"]        { background: var(--bleu-fonce); }
+.formation-niveau[data-categorie="formation"] { background: var(--bleu); }
+.formation-niveau[data-categorie="stage"]     { background: #C2570C; }
+
+/* Image cliquable : on voit qu'elle s'agrandit */
+.formation-visuel.cliquable img { cursor: zoom-in; }
+.formation-visuel.cliquable img:focus-visible {
+  outline: 3px solid rgba(56, 189, 248, 0.8);
+  outline-offset: -3px;
+}
 
 .formation-card .service-title { margin-top: 0; }
 .formation-card .service-text { flex: 1; }
