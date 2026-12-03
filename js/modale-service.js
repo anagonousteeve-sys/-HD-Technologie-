@@ -66,13 +66,33 @@
     if (s.video_url) {
       contenu.classList.remove("sans-video");
       const v = document.createElement("video");
-      v.src = s.video_url;
       v.muted = true;
       v.loop = true;
       v.controls = true;
+      v.playsInline = true;
       v.preload = "metadata";
       v.setAttribute("muted", "");
       v.setAttribute("playsinline", "");
+      v.setAttribute("webkit-playsinline", "");
+
+      // Le type est déclaré : le téléphone sait tout de suite s'il peut lire le fichier
+      const source = document.createElement("source");
+      source.src = s.video_url;
+      source.type = /\.webm(\?|$)/i.test(s.video_url) ? "video/webm" : "video/mp4";
+      v.appendChild(source);
+
+      // Si la vidéo ne peut pas être lue, on le dit au lieu d'afficher un vide
+      source.addEventListener("error", () => {
+        zoneVideo.innerHTML = "";
+        const a = document.createElement("a");
+        a.href = s.video_url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.className = "btn";
+        a.textContent = langue === "en" ? "Open the video" : "Ouvrir la vidéo";
+        zoneVideo.appendChild(a);
+      });
+
       zoneVideo.appendChild(v);
 
       const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
